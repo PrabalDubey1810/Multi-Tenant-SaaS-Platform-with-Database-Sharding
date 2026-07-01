@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  db_metadata:
+    image: postgres:15-alpine
+    container_name: saas_db_metadata
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+      POSTGRES_DB: metadata_db
+    ports:
+      - "15430:5432"
+    volumes:
+      - metadata_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d metadata_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_shard_1:
+    image: postgres:15-alpine
+    container_name: saas_db_shard_1
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+      POSTGRES_DB: shard_1_db
+    ports:
+      - "15431:5432"
+    volumes:
+      - shard_1_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shard_1_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_shard_2:
+    image: postgres:15-alpine
+    container_name: saas_db_shard_2
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+      POSTGRES_DB: shard_2_db
+    ports:
+      - "15432:5432"
+    volumes:
+      - shard_2_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shard_2_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  db_shard_hot:
+    image: postgres:15-alpine
+    container_name: saas_db_shard_hot
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_password
+      POSTGRES_DB: shard_hot_db
+    ports:
+      - "15433:5432"
+    volumes:
+      - shard_hot_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shard_hot_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  metadata_data:
+  shard_1_data:
+  shard_2_data:
+  shard_hot_data:
